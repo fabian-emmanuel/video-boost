@@ -10,6 +10,7 @@ import {
   Clapperboard,
   Loader2,
   Download,
+  Lightbulb,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -61,6 +62,7 @@ export default function VideoBoostDashboard() {
   const [keywords, setKeywords] = useState("");
   const [toneOfVoice, setToneOfVoice] = useState("Casual");
 
+  const [refinedTitle, setRefinedTitle] = useState("");
   const [generatedDescription, setGeneratedDescription] = useState("");
   const [suggestedTags, setSuggestedTags] = useState<string[]>([]);
   const [thumbnails, setThumbnails] = useState<Thumbnail[]>([]);
@@ -80,6 +82,7 @@ export default function VideoBoostDashboard() {
     }
     setIsDescriptionLoading(true);
     setGeneratedDescription("");
+    setRefinedTitle("");
     try {
       const result = await generateDescriptionFromKeywords({
         videoTitle,
@@ -87,6 +90,7 @@ export default function VideoBoostDashboard() {
         toneOfVoice,
       });
       setGeneratedDescription(result.description);
+      setRefinedTitle(result.refinedTitle);
     } catch (error) {
       console.error("Error generating description:", error);
       toast({
@@ -113,7 +117,7 @@ export default function VideoBoostDashboard() {
     setSuggestedTags([]);
     try {
       const result = await suggestSeoTags({
-        videoTitle,
+        videoTitle: refinedTitle || videoTitle,
         videoDescription: generatedDescription,
         keywords,
       });
@@ -144,7 +148,7 @@ export default function VideoBoostDashboard() {
     setThumbnails([]);
     try {
       const result = await suggestThumbnailLayouts({
-        videoTitle,
+        videoTitle: refinedTitle || videoTitle,
         videoDescription: generatedDescription,
         videoKeywords: keywords,
       });
@@ -158,7 +162,7 @@ export default function VideoBoostDashboard() {
       // Now, generate images for each layout
       result.layouts.forEach((layout, index) => {
         generateThumbnailImage({
-          videoTitle,
+          videoTitle: refinedTitle || videoTitle,
           thumbnailDescription: layout,
         })
           .then(imageResult => {
@@ -297,7 +301,7 @@ export default function VideoBoostDashboard() {
               <CardFooter className="flex flex-col items-stretch gap-4">
                 <Button
                   onClick={handleGenerateDescription}
-                  disabled={isDescriptionLoading}
+                  disabled={isDescriptionLoading || !videoTitle}
                   className="bg-primary hover:bg-primary/90 text-primary-foreground"
                 >
                   {isDescriptionLoading ? (
@@ -305,7 +309,7 @@ export default function VideoBoostDashboard() {
                   ) : (
                     <Sparkles className="mr-2 h-4 w-4" />
                   )}
-                  Generate Description
+                  Generate Description & Title
                 </Button>
                 <Button
                   onClick={handleSuggestLayouts}
@@ -336,6 +340,39 @@ export default function VideoBoostDashboard() {
           </div>
 
           <div className="xl:col-span-3 space-y-8">
+            <Card className="shadow-lg">
+                <CardHeader className="flex flex-row items-start justify-between">
+                  <div className="space-y-1.5">
+                    <CardTitle className="flex items-center gap-2">
+                      <Lightbulb className="w-5 h-5 text-primary" />
+                      AI-Refined Title
+                    </CardTitle>
+                    <CardDescription>
+                      A catchy, SEO-friendly title suggestion.
+                    </CardDescription>
+                  </div>
+                  {refinedTitle && (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => copyToClipboard(refinedTitle)}
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                  )}
+                </CardHeader>
+                <CardContent>
+                  {isDescriptionLoading ? (
+                    <Skeleton className="h-6 w-full" />
+                  ) : (
+                    <p className="text-lg font-semibold min-h-[28px]">
+                      {refinedTitle ||
+                        "Your refined title will appear here."}
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+
             <Card className="shadow-lg">
               <CardHeader className="flex flex-row items-start justify-between">
                 <div className="space-y-1.5">
@@ -369,7 +406,7 @@ export default function VideoBoostDashboard() {
                 ) : (
                   <p className="text-sm whitespace-pre-wrap min-h-[80px]">
                     {generatedDescription ||
-                      "Click 'Generate Description' to start."}
+                      "Click 'Generate Description & Title' to start."}
                   </p>
                 )}
               </CardContent>
@@ -386,7 +423,7 @@ export default function VideoBoostDashboard() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {isLayoutsLoading ? (
+                {isLayoutsLoading && thumbnails.length === 0 ? (
                   <div className="flex justify-center items-center h-56">
                     <Loader2 className="w-8 h-8 animate-spin text-primary" />
                   </div>
