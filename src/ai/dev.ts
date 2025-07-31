@@ -1,1 +1,6 @@
-// Flows will be imported for their side effects in this file.
+import { config } from 'dotenv';
+config();
+
+import '@/ai/flows/generate-description-from-keywords.ts';
+import '@/ai/flows/generate-thumbnail-layouts.ts';
+import '@/ai/flows/suggest-seo-tags.ts';
