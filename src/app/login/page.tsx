@@ -54,11 +54,11 @@ export default function LoginPage() {
     try {
       await signInWithPopup(auth, provider);
       router.push("/");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error signing in with Google: ", error);
       toast({
         title: "Sign-in Failed",
-        description: "Could not sign in with Google. Please try again.",
+        description: error.message || "Could not sign in with Google. Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -81,6 +81,8 @@ export default function LoginPage() {
             description = "This email is already in use. Please sign in or use a different email.";
         } else if (error.code === 'auth/weak-password') {
             description = "The password is too weak. Please choose a stronger password.";
+        } else if (error.message) {
+            description = error.message;
         }
       toast({
         title: "Sign-up Failed",
@@ -102,6 +104,8 @@ export default function LoginPage() {
         let description = "An unexpected error occurred. Please try again.";
         if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
             description = "Invalid email or password. Please try again.";
+        } else if (error.message) {
+            description = error.message;
         }
       toast({
         title: "Sign-in Failed",
