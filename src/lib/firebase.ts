@@ -10,6 +10,7 @@ const firebaseConfig = {
   apiKey: "AIzaSyDc5XMSW5DVJpjab72rSqlIkuwYyUVoypw",
   authDomain: "videoboost-wtruw.firebaseapp.com",
   messagingSenderId: "841606617774",
+  measurementId: "",
 };
 
 // Initialize Firebase
