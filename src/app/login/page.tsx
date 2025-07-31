@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Youtube } from "lucide-react";
+import { Youtube, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "@/components/ui/separator";
 
@@ -28,6 +28,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
@@ -91,6 +92,10 @@ export default function LoginPage() {
     }
   }
 
+  const togglePasswordVisibility = () => {
+    setIsPasswordVisible(!isPasswordVisible);
+  };
+
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
       <Card className="w-full max-w-md shadow-2xl">
@@ -115,9 +120,12 @@ export default function LoginPage() {
                                 <Label htmlFor="signin-email">Email</Label>
                                 <Input id="signin-email" type="email" placeholder="m@example.com" required value={email} onChange={e => setEmail(e.target.value)} />
                             </div>
-                            <div className="space-y-2">
+                            <div className="space-y-2 relative">
                                 <Label htmlFor="signin-password">Password</Label>
-                                <Input id="signin-password" type="password" required value={password} onChange={e => setPassword(e.target.value)} />
+                                <Input id="signin-password" type={isPasswordVisible ? "text" : "password"} required value={password} onChange={e => setPassword(e.target.value)} />
+                                <Button type="button" variant="ghost" size="icon" className="absolute bottom-1 right-1 h-7 w-7" onClick={togglePasswordVisibility}>
+                                    {isPasswordVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </Button>
                             </div>
                             <Button type="submit" className="w-full" disabled={isLoading}>Sign In</Button>
                         </div>
@@ -130,9 +138,12 @@ export default function LoginPage() {
                                 <Label htmlFor="signup-email">Email</Label>
                                 <Input id="signup-email" type="email" placeholder="m@example.com" required value={email} onChange={e => setEmail(e.target.value)} />
                             </div>
-                            <div className="space-y-2">
+                            <div className="space-y-2 relative">
                                 <Label htmlFor="signup-password">Password</Label>
-                                <Input id="signup-password" type="password" required value={password} onChange={e => setPassword(e.target.value)} />
+                                <Input id="signup-password" type={isPasswordVisible ? "text" : "password"} required value={password} onChange={e => setPassword(e.target.value)} />
+                                <Button type="button" variant="ghost" size="icon" className="absolute bottom-1 right-1 h-7 w-7" onClick={togglePasswordVisibility}>
+                                    {isPasswordVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </Button>
                             </div>
                             <Button type="submit" className="w-full" disabled={isLoading}>Create Account</Button>
                         </div>
