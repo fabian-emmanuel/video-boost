@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,6 +27,8 @@ export default function LoginPage() {
   const { toast } = useToast();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
 
@@ -52,7 +54,10 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(userCredential.user, {
+        displayName: `${firstName} ${lastName}`.trim()
+      });
       router.push("/");
     } catch (error: any) {
         let description = "An unexpected error occurred. Please try again.";
@@ -134,6 +139,16 @@ export default function LoginPage() {
                 <TabsContent value="signup">
                     <form onSubmit={handleEmailSignUp}>
                     <div className="space-y-4 pt-4">
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="signup-firstname">First Name</Label>
+                                    <Input id="signup-firstname" type="text" placeholder="John" required value={firstName} onChange={e => setFirstName(e.target.value)} />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="signup-lastname">Last Name</Label>
+                                    <Input id="signup-lastname" type="text" placeholder="Doe" required value={lastName} onChange={e => setLastName(e.target.value)} />
+                                </div>
+                            </div>
                             <div className="space-y-2">
                                 <Label htmlFor="signup-email">Email</Label>
                                 <Input id="signup-email" type="email" placeholder="m@example.com" required value={email} onChange={e => setEmail(e.target.value)} />
