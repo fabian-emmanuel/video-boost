@@ -9,6 +9,7 @@ import {
   Tags,
   Clapperboard,
   Loader2,
+  Download,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -163,11 +164,13 @@ export default function VideoBoostDashboard() {
           .then(imageResult => {
             setThumbnails(prevThumbnails => {
               const newThumbnails = [...prevThumbnails];
-              newThumbnails[index] = {
-                ...newThumbnails[index],
-                imageUrl: imageResult.imageUrl,
-                isLoading: false,
-              };
+              if (newThumbnails[index]) {
+                newThumbnails[index] = {
+                  ...newThumbnails[index],
+                  imageUrl: imageResult.imageUrl,
+                  isLoading: false,
+                };
+              }
               return newThumbnails;
             });
           })
@@ -175,11 +178,13 @@ export default function VideoBoostDashboard() {
             console.error(`Error generating image for layout "${layout}":`, error);
             setThumbnails(prevThumbnails => {
               const newThumbnails = [...prevThumbnails];
-              newThumbnails[index] = {
-                ...newThumbnails[index],
-                imageUrl: 'https://placehold.co/1280x720', // Show a placeholder on error
-                isLoading: false,
-              };
+              if (newThumbnails[index]) {
+                newThumbnails[index] = {
+                  ...newThumbnails[index],
+                  imageUrl: 'https://placehold.co/1280x720.png', // Show a placeholder on error
+                  isLoading: false,
+                };
+              }
               return newThumbnails;
             });
             toast({
@@ -197,7 +202,8 @@ export default function VideoBoostDashboard() {
         variant: "destructive",
       });
     } finally {
-      setIsLayoutsLoading(false);
+      // This is now handled by individual image loading states
+      // setIsLayoutsLoading(false);
     }
   };
 
@@ -213,6 +219,21 @@ export default function VideoBoostDashboard() {
     if (suggestedTags.length > 0) {
       copyToClipboard(suggestedTags.join(", "));
     }
+  };
+
+  const downloadImage = (imageUrl: string, title: string) => {
+    const link = document.createElement('a');
+    link.href = imageUrl;
+    // Sanitize title for filename
+    const safeTitle = title.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+    link.download = `thumbnail_${safeTitle}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast({
+      title: "Downloading...",
+      description: "Your thumbnail is being downloaded.",
+    });
   };
 
   return (
@@ -392,9 +413,21 @@ export default function VideoBoostDashboard() {
                                   )
                                 )}
                               </div>
-                               <p className="text-sm text-center text-muted-foreground p-4">
+                              <div className="w-full p-4 flex justify-between items-center gap-4">
+                               <p className="text-sm text-left text-muted-foreground flex-1">
                                 {thumbnail.layout}
                               </p>
+                                {!thumbnail.isLoading && thumbnail.imageUrl && (
+                                  <Button
+                                    variant="outline"
+                                    size="icon"
+                                    onClick={() => downloadImage(thumbnail.imageUrl!, thumbnail.layout)}
+                                  >
+                                    <Download className="h-4 w-4" />
+                                    <span className="sr-only">Download Thumbnail</span>
+                                  </Button>
+                                )}
+                              </div>
                             </CardContent>
                           </Card>
                         </CarouselItem>
