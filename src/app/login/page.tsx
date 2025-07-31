@@ -44,8 +44,8 @@ export default function LoginPage() {
           <Youtube className="w-10 h-10 text-primary" />
           <h1 className="text-3xl font-bold tracking-tight">VideoBoost</h1>
         </div>
-          <CardTitle>Welcome Back!</CardTitle>
-          <CardDescription>Sign in to continue to your dashboard.</CardDescription>
+          <CardTitle>Get Started</CardTitle>
+          <CardDescription>Sign up or log in with Google to continue.</CardDescription>
         </CardHeader>
         <CardContent>
           <Button
@@ -54,7 +54,7 @@ export default function LoginPage() {
             variant="outline"
           >
            <GoogleIcon/>
-            Sign in with Google
+            Continue with Google
           </Button>
         </CardContent>
       </Card>
