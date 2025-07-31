@@ -11,8 +11,12 @@ import {
   Loader2,
   Download,
   Lightbulb,
+  LogOut,
 } from "lucide-react";
 import Image from "next/image";
+import { auth } from "@/lib/firebase";
+import { useAuth } from "@/components/auth/AuthProvider";
+
 
 import { Button } from "@/components/ui/button";
 import {
@@ -42,6 +46,14 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { generateDescriptionFromKeywords } from "@/ai/flows/generate-description-from-keywords";
 import { suggestSeoTags } from "@/ai/flows/suggest-seo-tags";
@@ -57,6 +69,8 @@ interface Thumbnail {
 
 export default function VideoBoostDashboard() {
   const { toast } = useToast();
+  const { user } = useAuth();
+
 
   const [videoTitle, setVideoTitle] = useState("");
   const [keywords, setKeywords] = useState("");
@@ -206,8 +220,7 @@ export default function VideoBoostDashboard() {
         variant: "destructive",
       });
     } finally {
-      // This is now handled by individual image loading states
-      // setIsLayoutsLoading(false);
+      setIsLayoutsLoading(false);
     }
   };
 
@@ -240,6 +253,25 @@ export default function VideoBoostDashboard() {
     });
   };
 
+  const handleSignOut = async () => {
+    try {
+      await auth.signOut();
+      // The AuthProvider will handle the redirect
+    } catch (error) {
+      console.error("Error signing out: ", error);
+      toast({
+        title: "Sign-out Failed",
+        description: "Could not sign out. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+  
+  const getInitials = (name: string | null | undefined) => {
+    if (!name) return "U";
+    return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="flex items-center justify-between p-4 border-b bg-card">
@@ -247,10 +279,31 @@ export default function VideoBoostDashboard() {
           <Youtube className="w-8 h-8 text-primary" />
           <h1 className="text-2xl font-bold tracking-tight">VideoBoost</h1>
         </div>
-        <Avatar>
-          <AvatarImage src="https://placehold.co/40x40" data-ai-hint="person face" alt="User" />
-          <AvatarFallback>U</AvatarFallback>
-        </Avatar>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                    <Avatar className="h-10 w-10">
+                        <AvatarImage src={user?.photoURL || ''} alt={user?.displayName || 'User'} />
+                        <AvatarFallback>{getInitials(user?.displayName)}</AvatarFallback>
+                    </Avatar>
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent className="w-56" align="end" forceMount>
+                <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">{user?.displayName}</p>
+                        <p className="text-xs leading-none text-muted-foreground">
+                            {user?.email}
+                        </p>
+                    </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleSignOut}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                </DropdownMenuItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
       </header>
 
       <main className="flex-1 p-4 md:p-8">
@@ -313,7 +366,7 @@ export default function VideoBoostDashboard() {
                 </Button>
                 <Button
                   onClick={handleSuggestLayouts}
-                  disabled={isLayoutsLoading}
+                  disabled={isLayoutsLoading || !videoTitle}
                   variant="secondary"
                 >
                   {isLayoutsLoading ? (
@@ -325,7 +378,7 @@ export default function VideoBoostDashboard() {
                 </Button>
                 <Button
                   onClick={handleSuggestTags}
-                  disabled={isTagsLoading}
+                  disabled={isTagsLoading || !videoTitle}
                   variant="secondary"
                 >
                   {isTagsLoading ? (
@@ -423,7 +476,7 @@ export default function VideoBoostDashboard() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                {isLayoutsLoading && thumbnails.length === 0 ? (
+                {(isLayoutsLoading && thumbnails.length === 0) ? (
                   <div className="flex justify-center items-center h-56">
                     <Loader2 className="w-8 h-8 animate-spin text-primary" />
                   </div>
