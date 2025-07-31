@@ -15,10 +15,7 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
-const auth = getAuth(app, {
-  persistence: undefined,
-  authDomain: firebaseConfig.authDomain,
-});
+const auth = getAuth(app);
 
 
 export { app, auth };
