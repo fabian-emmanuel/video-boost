@@ -62,10 +62,10 @@ export default function VideoBoostDashboard() {
   const [isLayoutsLoading, setIsLayoutsLoading] = useState(false);
 
   const handleGenerateDescription = async () => {
-    if (!keywords) {
+    if (!keywords || !videoTitle) {
       toast({
-        title: "Missing Keywords",
-        description: "Please enter some keywords to generate a description.",
+        title: "Missing Information",
+        description: "Please enter a video title and some keywords to generate a description.",
         variant: "destructive",
       });
       return;
@@ -74,6 +74,7 @@ export default function VideoBoostDashboard() {
     setGeneratedDescription("");
     try {
       const result = await generateDescriptionFromKeywords({
+        videoTitle,
         keywords,
         toneOfVoice,
       });
