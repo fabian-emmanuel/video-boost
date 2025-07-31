@@ -44,7 +44,14 @@ import { useToast } from "@/hooks/use-toast";
 import { generateDescriptionFromKeywords } from "@/ai/flows/generate-description-from-keywords";
 import { suggestSeoTags } from "@/ai/flows/suggest-seo-tags";
 import { suggestThumbnailLayouts } from "@/ai/flows/generate-thumbnail-layouts";
+import { generateThumbnailImage } from "@/ai/flows/generate-thumbnail-image";
 import { Skeleton } from "@/components/ui/skeleton";
+
+interface Thumbnail {
+  layout: string;
+  imageUrl: string | null;
+  isLoading: boolean;
+}
 
 export default function VideoBoostDashboard() {
   const { toast } = useToast();
@@ -55,7 +62,7 @@ export default function VideoBoostDashboard() {
 
   const [generatedDescription, setGeneratedDescription] = useState("");
   const [suggestedTags, setSuggestedTags] = useState<string[]>([]);
-  const [thumbnailLayouts, setThumbnailLayouts] = useState<string[]>([]);
+  const [thumbnails, setThumbnails] = useState<Thumbnail[]>([]);
 
   const [isDescriptionLoading, setIsDescriptionLoading] = useState(false);
   const [isTagsLoading, setIsTagsLoading] = useState(false);
@@ -133,14 +140,55 @@ export default function VideoBoostDashboard() {
       return;
     }
     setIsLayoutsLoading(true);
-    setThumbnailLayouts([]);
+    setThumbnails([]);
     try {
       const result = await suggestThumbnailLayouts({
         videoTitle,
         videoDescription: generatedDescription,
         videoKeywords: keywords,
       });
-      setThumbnailLayouts(result.layouts);
+      const initialThumbnails: Thumbnail[] = result.layouts.map(layout => ({
+        layout,
+        imageUrl: null,
+        isLoading: true,
+      }));
+      setThumbnails(initialThumbnails);
+
+      // Now, generate images for each layout
+      result.layouts.forEach((layout, index) => {
+        generateThumbnailImage({
+          videoTitle,
+          thumbnailDescription: layout,
+        })
+          .then(imageResult => {
+            setThumbnails(prevThumbnails => {
+              const newThumbnails = [...prevThumbnails];
+              newThumbnails[index] = {
+                ...newThumbnails[index],
+                imageUrl: imageResult.imageUrl,
+                isLoading: false,
+              };
+              return newThumbnails;
+            });
+          })
+          .catch(error => {
+            console.error(`Error generating image for layout "${layout}":`, error);
+            setThumbnails(prevThumbnails => {
+              const newThumbnails = [...prevThumbnails];
+              newThumbnails[index] = {
+                ...newThumbnails[index],
+                imageUrl: 'https://placehold.co/1280x720', // Show a placeholder on error
+                isLoading: false,
+              };
+              return newThumbnails;
+            });
+            toast({
+              title: "Image Generation Error",
+              description: `Failed to create an image for one of the layouts.`,
+              variant: "destructive",
+            });
+          });
+      });
     } catch (error) {
       console.error("Error suggesting layouts:", error);
       toast({
@@ -321,23 +369,31 @@ export default function VideoBoostDashboard() {
                   <div className="flex justify-center items-center h-56">
                     <Loader2 className="w-8 h-8 animate-spin text-primary" />
                   </div>
-                ) : thumbnailLayouts.length > 0 ? (
+                ) : thumbnails.length > 0 ? (
                   <Carousel className="w-full max-w-lg mx-auto">
                     <CarouselContent>
-                      {thumbnailLayouts.map((layout, index) => (
+                      {thumbnails.map((thumbnail, index) => (
                         <CarouselItem key={index}>
                           <Card className="overflow-hidden">
                             <CardContent className="flex flex-col items-center justify-center p-0">
-                              <Image
-                                src="https://placehold.co/1280x720"
-                                data-ai-hint="youtube thumbnail"
-                                alt={layout}
-                                width={1280}
-                                height={720}
-                                className="w-full object-cover"
-                              />
+                              <div className="w-full aspect-video bg-muted flex items-center justify-center">
+                                {thumbnail.isLoading ? (
+                                  <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                                ) : (
+                                  thumbnail.imageUrl && (
+                                    <Image
+                                      src={thumbnail.imageUrl}
+                                      data-ai-hint="youtube thumbnail"
+                                      alt={thumbnail.layout}
+                                      width={1280}
+                                      height={720}
+                                      className="w-full object-cover"
+                                    />
+                                  )
+                                )}
+                              </div>
                                <p className="text-sm text-center text-muted-foreground p-4">
-                                {layout}
+                                {thumbnail.layout}
                               </p>
                             </CardContent>
                           </Card>
