@@ -1,12 +1,17 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
+import { GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Youtube } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Separator } from "@/components/ui/separator";
 
 const GoogleIcon = () => (
     <svg className="w-5 h-5" viewBox="0 0 48 48">
@@ -20,9 +25,13 @@ const GoogleIcon = () => (
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSignIn = async () => {
+  const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
+    setIsLoading(true);
     try {
       await signInWithPopup(auth, provider);
       router.push("/");
@@ -33,8 +42,54 @@ export default function LoginPage() {
         description: "Could not sign in with Google. Please try again.",
         variant: "destructive",
       });
+    } finally {
+        setIsLoading(false);
     }
   };
+
+  const handleEmailSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      await createUserWithEmailAndPassword(auth, email, password);
+      router.push("/");
+    } catch (error: any) {
+        let description = "An unexpected error occurred. Please try again.";
+        if (error.code === 'auth/email-already-in-use') {
+            description = "This email is already in use. Please sign in or use a different email.";
+        } else if (error.code === 'auth/weak-password') {
+            description = "The password is too weak. Please choose a stronger password.";
+        }
+      toast({
+        title: "Sign-up Failed",
+        description,
+        variant: "destructive",
+      });
+    } finally {
+        setIsLoading(false);
+    }
+  };
+
+  const handleEmailSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      router.push("/");
+    } catch (error: any) {
+        let description = "An unexpected error occurred. Please try again.";
+        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+            description = "Invalid email or password. Please try again.";
+        }
+      toast({
+        title: "Sign-in Failed",
+        description,
+        variant: "destructive",
+      });
+    } finally {
+        setIsLoading(false);
+    }
+  }
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
@@ -44,18 +99,67 @@ export default function LoginPage() {
           <Youtube className="w-10 h-10 text-primary" />
           <h1 className="text-3xl font-bold tracking-tight">VideoBoost</h1>
         </div>
-          <CardTitle>Get Started</CardTitle>
-          <CardDescription>Sign up or log in with Google to continue.</CardDescription>
+          <CardTitle>Welcome</CardTitle>
+          <CardDescription>Sign in or create an account to continue.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button
-            onClick={handleSignIn}
-            className="w-full gap-2"
-            variant="outline"
-          >
-           <GoogleIcon/>
-            Continue with Google
-          </Button>
+            <Tabs defaultValue="signin">
+                <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="signin">Sign In</TabsTrigger>
+                    <TabsTrigger value="signup">Sign Up</TabsTrigger>
+                </TabsList>
+                <TabsContent value="signin">
+                    <form onSubmit={handleEmailSignIn}>
+                        <div className="space-y-4 pt-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="signin-email">Email</Label>
+                                <Input id="signin-email" type="email" placeholder="m@example.com" required value={email} onChange={e => setEmail(e.target.value)} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="signin-password">Password</Label>
+                                <Input id="signin-password" type="password" required value={password} onChange={e => setPassword(e.target.value)} />
+                            </div>
+                            <Button type="submit" className="w-full" disabled={isLoading}>Sign In</Button>
+                        </div>
+                    </form>
+                </TabsContent>
+                <TabsContent value="signup">
+                    <form onSubmit={handleEmailSignUp}>
+                    <div className="space-y-4 pt-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="signup-email">Email</Label>
+                                <Input id="signup-email" type="email" placeholder="m@example.com" required value={email} onChange={e => setEmail(e.target.value)} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="signup-password">Password</Label>
+                                <Input id="signup-password" type="password" required value={password} onChange={e => setPassword(e.target.value)} />
+                            </div>
+                            <Button type="submit" className="w-full" disabled={isLoading}>Create Account</Button>
+                        </div>
+                    </form>
+                </TabsContent>
+            </Tabs>
+
+            <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center">
+                    <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                    <span className="bg-background px-2 text-muted-foreground">
+                    Or continue with
+                    </span>
+                </div>
+            </div>
+          
+            <Button
+                onClick={handleGoogleSignIn}
+                className="w-full gap-2"
+                variant="outline"
+                disabled={isLoading}
+            >
+                <GoogleIcon/>
+                Google
+            </Button>
         </CardContent>
       </Card>
     </div>
