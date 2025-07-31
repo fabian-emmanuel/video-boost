@@ -62,10 +62,10 @@ export default function VideoBoostDashboard() {
   const [isLayoutsLoading, setIsLayoutsLoading] = useState(false);
 
   const handleGenerateDescription = async () => {
-    if (!keywords || !videoTitle) {
+    if (!videoTitle) {
       toast({
         title: "Missing Information",
-        description: "Please enter a video title and some keywords to generate a description.",
+        description: "Please enter a video title to generate a description.",
         variant: "destructive",
       });
       return;
@@ -201,7 +201,7 @@ export default function VideoBoostDashboard() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="keywords">Keywords</Label>
+                  <Label htmlFor="keywords">Keywords (Optional)</Label>
                   <Textarea
                     id="keywords"
                     placeholder="e.g., tech, unboxing, gadgets, review"
@@ -294,6 +294,8 @@ export default function VideoBoostDashboard() {
                     <Skeleton className="h-4 w-full" />
                     <Skeleton className="h-4 w-full" />
                     <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-1/2" />
                   </div>
                 ) : (
                   <p className="text-sm whitespace-pre-wrap min-h-[80px]">

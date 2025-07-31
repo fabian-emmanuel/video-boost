@@ -14,6 +14,7 @@ const GenerateDescriptionFromKeywordsInputSchema = z.object({
   videoTitle: z.string().describe('The title of the video'),
   keywords: z
     .string()
+    .optional()
     .describe('Keywords related to the video content, comma-separated.'),
   toneOfVoice: z
     .string()
@@ -44,34 +45,43 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateDescriptionFromKeywordsOutputSchema},
   prompt: `You are an expert in creating engaging and SEO-friendly YouTube video descriptions. Your task is to generate a compelling description based on the provided video title, keywords, and tone of voice.
 
-Use the following structure, inspired by best practices for YouTube content:
+Follow this detailed structure, inspired by high-quality YouTube content:
 
-1.  **Introduction:** Start with a welcoming and engaging paragraph that hooks the viewer and clearly states what the video is about. Use the specified tone of voice.
+1.  **Opening Hook:** Start with an engaging paragraph that immediately grabs the viewer's attention and clearly introduces the video's topic. Use the specified tone of voice. This should be a welcoming and immersive intro.
 
-2.  **Detailed Information / What to Expect:** Provide a list of key features, benefits, or topics covered in the video. This helps viewers and the YouTube algorithm understand the content. Use a format like:
+2.  **Deeper Dive:** Provide more context. Explain what the video is about in more detail. If it's music, what is it for? If it's a tutorial, what will the viewer learn?
+
+3.  **Inspirational/Contextual Quote (Optional but encouraged):** If applicable, include a relevant quote, scripture, or insightful sentence that encapsulates the video's message.
+
+4.  **Key Features/What to Expect:** Use a bulleted list to outline the main points, benefits, or topics covered. Use an emoji for the heading. For example:
     **🎧 Perfect for:** or **✨ In this video, you'll learn:**
-    * Point 1
-    * Point 2
-    * Point 3
+    *   Point 1
+    *   Point 2
+    *   Point 3
+    *   ...and more!
 
-3.  **Engagement Prompt:** Encourage comments and community interaction by asking a relevant question.
+5.  **Community Engagement:** Ask a question to encourage comments and interaction. Start with an emoji. For example:
     **💬 Let us know in the comments:** [Your question here]
 
-4.  **Call to Action & Support:** Prompt the viewer to like, subscribe, and share.
-    **Support Our Channel:** [Encourage likes, subscriptions, and bell notifications]
+6.  **Call to Action & Support:** Encourage viewers to like, subscribe, and share. Include a bell icon reminder.
+    **Support Our Channel:**
+    If this content was helpful/enjoyable, please like, subscribe, and share.
+    🔔 Turn on notifications so you don't miss our new uploads!
 
-5.  **Hashtags:** Include a set of relevant, SEO-friendly hashtags based on the video title and keywords.
+7.  **Hashtags:** Provide a relevant set of SEO-friendly hashtags.
 
 ---
 
 **Video Details:**
 *   **Title:** {{{videoTitle}}}
+{{#if keywords}}
 *   **Keywords:** {{{keywords}}}
+{{/if}}
 *   **Tone of Voice:** {{{toneOfVoice}}}
 
 ---
 
-Now, generate the complete, well-formatted video description.`,
+Now, generate the complete, well-formatted video description. Make it comprehensive and engaging.`,
 });
 
 const generateDescriptionFromKeywordsFlow = ai.defineFlow(
