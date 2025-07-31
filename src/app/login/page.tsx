@@ -25,12 +25,28 @@ const GoogleIcon = () => (
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  
+  // State for Sign In
+  const [signInEmail, setSignInEmail] = useState('');
+  const [signInPassword, setSignInPassword] = useState('');
+
+  // State for Sign Up
+  const [signUpEmail, setSignUpEmail] = useState('');
+  const [signUpPassword, setSignUpPassword] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+
   const [isLoading, setIsLoading] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+
+  const clearFormStates = () => {
+    setSignInEmail('');
+    setSignInPassword('');
+    setSignUpEmail('');
+    setSignUpPassword('');
+    setFirstName('');
+    setLastName('');
+  }
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
@@ -54,7 +70,7 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const userCredential = await createUserWithEmailAndPassword(auth, signUpEmail, signUpPassword);
       await updateProfile(userCredential.user, {
         displayName: `${firstName} ${lastName}`.trim()
       });
@@ -80,7 +96,7 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      await signInWithEmailAndPassword(auth, signInEmail, signInPassword);
       router.push("/");
     } catch (error: any) {
         let description = "An unexpected error occurred. Please try again.";
@@ -113,7 +129,7 @@ export default function LoginPage() {
           <CardDescription>Sign in or create an account to continue.</CardDescription>
         </CardHeader>
         <CardContent>
-            <Tabs defaultValue="signin">
+            <Tabs defaultValue="signin" onValueChange={clearFormStates}>
                 <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="signin">Sign In</TabsTrigger>
                     <TabsTrigger value="signup">Sign Up</TabsTrigger>
@@ -123,11 +139,11 @@ export default function LoginPage() {
                         <div className="space-y-4 pt-4">
                             <div className="space-y-2">
                                 <Label htmlFor="signin-email">Email</Label>
-                                <Input id="signin-email" type="email" placeholder="m@example.com" required value={email} onChange={e => setEmail(e.target.value)} />
+                                <Input id="signin-email" type="email" placeholder="m@example.com" required value={signInEmail} onChange={e => setSignInEmail(e.target.value)} />
                             </div>
                             <div className="space-y-2 relative">
                                 <Label htmlFor="signin-password">Password</Label>
-                                <Input id="signin-password" type={isPasswordVisible ? "text" : "password"} required value={password} onChange={e => setPassword(e.target.value)} />
+                                <Input id="signin-password" type={isPasswordVisible ? "text" : "password"} required value={signInPassword} onChange={e => setSignInPassword(e.target.value)} />
                                 <Button type="button" variant="ghost" size="icon" className="absolute bottom-1 right-1 h-7 w-7" onClick={togglePasswordVisibility}>
                                     {isPasswordVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                 </Button>
@@ -151,11 +167,11 @@ export default function LoginPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="signup-email">Email</Label>
-                                <Input id="signup-email" type="email" placeholder="m@example.com" required value={email} onChange={e => setEmail(e.target.value)} />
+                                <Input id="signup-email" type="email" placeholder="m@example.com" required value={signUpEmail} onChange={e => setSignUpEmail(e.target.value)} />
                             </div>
                             <div className="space-y-2 relative">
                                 <Label htmlFor="signup-password">Password</Label>
-                                <Input id="signup-password" type={isPasswordVisible ? "text" : "password"} required value={password} onChange={e => setPassword(e.target.value)} />
+                                <Input id="signup-password" type={isPasswordVisible ? "text" : "password"} required value={signUpPassword} onChange={e => setSignUpPassword(e.target.value)} />
                                 <Button type="button" variant="ghost" size="icon" className="absolute bottom-1 right-1 h-7 w-7" onClick={togglePasswordVisibility}>
                                     {isPasswordVisible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                                 </Button>
