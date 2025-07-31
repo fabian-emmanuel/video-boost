@@ -45,10 +45,9 @@ const generateThumbnailImageFlow = ai.defineFlow(
   async ({ videoTitle, thumbnailDescription }) => {
     const { media } = await ai.generate({
       model: 'googleai/gemini-2.0-flash-preview-image-generation',
-      prompt: `Generate a visually appealing YouTube thumbnail for a video titled "${videoTitle}". The thumbnail should follow this description: "${thumbnailDescription}". Make it vibrant, eye-catching, and clearly convey the video's topic. Include bold text if appropriate, but ensure it is legible and well-integrated into the design. The style should be modern and professional to maximize click-through rate.`,
+      prompt: `Generate a visually appealing 16:9 YouTube thumbnail for a video titled "${videoTitle}". The thumbnail should follow this description: "${thumbnailDescription}". Make it vibrant, eye-catching, and clearly convey the video's topic. Include bold text if appropriate, but ensure it is legible and well-integrated into the design. The style should be modern and professional to maximize click-through rate.`,
       config: {
         responseModalities: ['TEXT', 'IMAGE'],
-        aspectRatio: '16:9',
       },
     });
 
